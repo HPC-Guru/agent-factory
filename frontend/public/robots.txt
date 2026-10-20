@@ -1,0 +1,3 @@
+# Agent Factory is a private console.
+User-agent: *
+Disallow: /

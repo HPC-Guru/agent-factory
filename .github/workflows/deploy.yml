@@ -1,0 +1,145 @@
+name: Deploy to AWS
+
+# Runs after CI succeeds on main, or manually. Requires the infrastructure from infra/terraform and
+# the repository variables it outputs (bash infra/terraform/sync-github-vars.sh).
+#
+# Approval: the job runs in the GitHub Environment "production" (configure required reviewers);
+# the AWS role trusts only that environment, so nothing is pushed or deployed before approval.
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: check
+        env:
+          CLUSTER: ${{ vars.ECS_CLUSTER }}
+        run: |
+          if [[ -f backend/Dockerfile && -f frontend/Dockerfile ]] && compgen -G "infra/ecs/*.json" > /dev/null && [[ -n "$CLUSTER" ]]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Deploy skipped — run infra/terraform and sync-github-vars.sh first (docs/RUNBOOK_MIGRATION.md)."
+          fi
+
+  deploy:
+    needs: gate
+    if: needs.gate.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ vars.PUBLIC_BASE_URL }}
+    env:
+      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      EXECUTION_ROLE_ARN: ${{ vars.EXECUTION_ROLE_ARN }}
+      TASK_ROLE_ARN: ${{ vars.TASK_ROLE_ARN }}
+      INFRA_SECRET_ARN: ${{ vars.INFRA_SECRET_ARN }}
+      PROVIDER_SECRET_ARN: ${{ vars.PROVIDER_SECRET_ARN }}
+      LOG_GROUP: ${{ vars.LOG_GROUP }}
+      PUBLIC_BASE_URL: ${{ vars.PUBLIC_BASE_URL }}
+      API_INTERNAL_URL: ${{ vars.API_INTERNAL_URL }}
+      LLM_PROVIDER: ${{ vars.LLM_PROVIDER }}
+      OPENAI_COMPAT_BASE_URL: ${{ vars.OPENAI_COMPAT_BASE_URL }}
+      RESEARCH_MODEL: ${{ vars.RESEARCH_MODEL }}
+      VERIFIER_MODEL: ${{ vars.VERIFIER_MODEL }}
+      EMBEDDING_PROVIDER: ${{ vars.EMBEDDING_PROVIDER }}
+      SEARCH_PROVIDER: ${{ vars.SEARCH_PROVIDER }}
+      EXTRACT_PROVIDER: ${{ vars.EXTRACT_PROVIDER }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SHA }}
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build and push images (tagged with the commit SHA; immutable)
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+          REPO_BACKEND: ${{ vars.ECR_REPO_BACKEND }}
+          REPO_FRONTEND: ${{ vars.ECR_REPO_FRONTEND }}
+        run: |
+          backend="${REGISTRY}/${REPO_BACKEND}:${SHA}"
+          frontend="${REGISTRY}/${REPO_FRONTEND}:${SHA}"
+          for pair in "backend|${backend}" "frontend|${frontend}"; do
+            context="${pair%%|*}"; image="${pair#*|}"
+            if docker manifest inspect "$image" > /dev/null 2>&1; then
+              echo "already pushed: $image"
+            else
+              docker build --target runtime -t "$image" "$context"
+              docker push "$image"
+            fi
+          done
+          echo "BACKEND_IMAGE=${backend}" >> "$GITHUB_ENV"
+          echo "FRONTEND_IMAGE=${frontend}" >> "$GITHUB_ENV"
+
+      - name: Render task definitions from infra/ecs
+        run: |
+          mkdir -p rendered
+          # Literal on purpose: envsubst substitutes only the variables named here.
+          # shellcheck disable=SC2016
+          vars='${BACKEND_IMAGE} ${FRONTEND_IMAGE} ${EXECUTION_ROLE_ARN} ${TASK_ROLE_ARN} ${INFRA_SECRET_ARN} ${PROVIDER_SECRET_ARN} ${LOG_GROUP} ${AWS_REGION} ${PUBLIC_BASE_URL} ${API_INTERNAL_URL} ${LLM_PROVIDER} ${OPENAI_COMPAT_BASE_URL} ${RESEARCH_MODEL} ${VERIFIER_MODEL} ${EMBEDDING_PROVIDER} ${SEARCH_PROVIDER} ${EXTRACT_PROVIDER}'
+          for service in api worker web; do
+            envsubst "$vars" < "infra/ecs/${service}.json" > "rendered/${service}.json"
+            # shellcheck disable=SC2016
+            if grep -q '\${' "rendered/${service}.json"; then
+              echo "::error::unrendered placeholder in ${service}.json"; exit 1
+            fi
+          done
+
+      # API first: it applies migrations on start (under an advisory lock) before serving.
+      - name: Deploy api
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+        with:
+          task-definition: rendered/api.json
+          service: agent-factory-api
+          cluster: ${{ vars.ECS_CLUSTER }}
+          wait-for-service-stability: true
+
+      - name: Deploy worker
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+        with:
+          task-definition: rendered/worker.json
+          service: agent-factory-worker
+          cluster: ${{ vars.ECS_CLUSTER }}
+          wait-for-service-stability: true
+
+      - name: Deploy web
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+        with:
+          task-definition: rendered/web.json
+          service: agent-factory-web
+          cluster: ${{ vars.ECS_CLUSTER }}
+          wait-for-service-stability: true
+
+      - name: Smoke test
+        run: |
+          for path in /healthz /login; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "${PUBLIC_BASE_URL}${path}")
+            echo "${path} -> ${code}"
+            [[ "$code" == "200" ]] || exit 1
+          done

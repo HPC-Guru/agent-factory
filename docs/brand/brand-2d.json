@@ -1,0 +1,65 @@
+{
+  "brand": {
+    "name": "Agent Factory",
+    "tagline": "AI Assembly Line",
+    "theme": "The Precision Matrix (Option 01)",
+    "aesthetic": "High-End, Razor-Sharp, Kinetic-Tech, Premium Gradient Metallic",
+    "visual_assets": {
+      "main_logo": {
+        "description": "Premium 'AF' interlocking monogram composed of ultra-fine metallic threads transitioning into a sleek, human-like cognitive profile on the right. Adorned with tiny glowing laser nodes and endpoints signifying precise automated assembly.",
+        "typography": {
+          "primary": "AGENT FACTORY (Custom Geometric Sans-Serif)",
+          "secondary": "AI ASSEMBLY LINE (Extended/Proportional Monospace)",
+          "style_properties": "High tracking (letter-spacing), crisp geometric kerning, all-caps"
+        }
+      },
+      "brandmark_icon": {
+        "description": "Standalone 'AF' cognitive matrix mark isolated in a squircle container. Ideal for favicon, app launcher, or high-density social avatar."
+      },
+      "responsive_variations": {
+        "stacked": "Primary centered layout (Monogram above wordmarks)",
+        "horizontal": "Linear landscape layout (Monogram on the left of stacked wordmarks for headers)",
+        "badge_micro": "Ultra-small circular pattern badge utilizing the neural core only for stamps or watermark overlays"
+      }
+    },
+    "color_palette": {
+      "primary_metallics": [
+        {
+          "name": "Platinum Silver",
+          "hex": "#E2E8F0",
+          "usage": "Core text, high-intensity metallic thread highlights"
+        },
+        {
+          "name": "Electric Violet",
+          "hex": "#8B5CF6",
+          "usage": "Ambient glow, thread transitions, matrix node points"
+        },
+        {
+          "name": "Ice Blue",
+          "hex": "#38BDF8",
+          "usage": "Secondary data nodes, optic sparks, focus points"
+        }
+      ],
+      "neutrals_and_backgrounds": [
+        {
+          "name": "Deep Obsidian",
+          "hex": "#0F172A",
+          "usage": "High-contrast container backings, luxury UI panels"
+        },
+        {
+          "name": "Charcoal Slate",
+          "hex": "#1E293B",
+          "usage": "Primary dark brand background, interface grounding"
+        }
+      ]
+    },
+    "specifications": {
+      "grid_geometry": "Constructed on a 100x100 optical coordinate system",
+      "minimum_clear_space": "15% of total logomark height on all sides",
+      "responsive_scaling": {
+        "web_header_height": "32px - 48px (Horizontal Variant)",
+        "mobile_icon_density": "Minimum 16x16px (Icon variant)"
+      }
+    }
+  }
+}

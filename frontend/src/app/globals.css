@@ -1,0 +1,346 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/*
+ * Agent Factory design tokens — "The Precision Matrix" (brand kit, option 01).
+ * Documented in docs/DESIGN_SYSTEM.md. Every colour in the app comes from these variables;
+ * components never use raw palette values.
+ *
+ * Brand palette: Platinum Silver #E2E8F0 · Electric Violet #8B5CF6 · Ice Blue #38BDF8 ·
+ * Deep Obsidian #0F172A · Charcoal Slate #1E293B.
+ */
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: var(--font-ui);
+  --font-display: var(--font-brand);
+  --font-heading: var(--font-brand);
+  --font-mono: var(--font-martian);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-sunken: var(--sunken);
+  --color-raised: var(--raised);
+  --color-hairline: var(--hairline);
+  --color-signal: var(--signal);
+  --color-signal-ink: var(--signal-ink);
+  --color-signal-foreground: var(--signal-foreground);
+  --color-ice: var(--ice);
+  --color-verified: var(--verified);
+  --color-contradicted: var(--contradicted);
+  --color-unverifiable: var(--unverifiable);
+  --color-studying: var(--studying);
+
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: calc(var(--radius) * 0.75);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.5);
+  --radius-2xl: calc(var(--radius) * 2);
+  --radius-3xl: calc(var(--radius) * 2.5);
+  --radius-4xl: calc(var(--radius) * 3);
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quint: cubic-bezier(0.83, 0, 0.17, 1);
+
+  --animate-signal-pulse: signal-pulse 2.2s var(--ease-out-expo) infinite;
+  --animate-scan: scan 2.4s linear infinite;
+}
+
+/* Light — "Platinum": platinum field, obsidian type, violet signal. */
+:root {
+  color-scheme: light;
+  --radius: 0.5rem;
+
+  --background: #f1f5f9;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: var(--foreground);
+  --popover: #ffffff;
+  --popover-foreground: var(--foreground);
+  --sunken: #e9eef5;
+  --raised: #ffffff;
+  --hairline: rgb(15 23 42 / 7%);
+  --highlight: rgb(255 255 255 / 70%);
+
+  --muted: #e2e8f0;
+  --muted-foreground: #475569;
+  --secondary: #e2e8f0;
+  --secondary-foreground: var(--foreground);
+  --accent: #ede9fe;
+  --accent-foreground: var(--foreground);
+  --border: #d5dde8;
+  --input: #c6d0dd;
+  --ring: #7c3aed;
+
+  --signal: #7c3aed;
+  --signal-ink: #6d28d9;
+  --signal-foreground: #ffffff;
+  --ice: #0284c7;
+  --primary: #7c3aed;
+  --primary-foreground: #ffffff;
+  --destructive: #be123c;
+
+  --verified: #065f46;
+  --contradicted: #9f1239;
+  --unverifiable: #92400e;
+  --studying: #075985;
+
+  /* Metallic brand gradient (logo threads, accents). */
+  --brand-a: #334155;
+  --brand-b: #7c3aed;
+  --brand-c: #0284c7;
+  --glow: rgb(124 58 237 / 18%);
+
+  --shadow-color: 222 47% 11%;
+}
+
+/* Dark — "Obsidian": charcoal-slate field, obsidian panels, platinum type, violet + ice signal. */
+.dark {
+  color-scheme: dark;
+
+  --background: #1e293b;
+  --foreground: #e2e8f0;
+  --card: #0f172a;
+  --card-foreground: var(--foreground);
+  --popover: #0f172a;
+  --popover-foreground: var(--foreground);
+  --sunken: #0b1220;
+  --raised: #273449;
+  --hairline: rgb(226 232 240 / 6%);
+  --highlight: rgb(226 232 240 / 6%);
+
+  --muted: #243146;
+  --muted-foreground: #94a3b8;
+  --secondary: #273449;
+  --secondary-foreground: var(--foreground);
+  --accent: #2b2350;
+  --accent-foreground: var(--foreground);
+  --border: #334155;
+  --input: #3b4a61;
+  --ring: #a78bfa;
+
+  --signal: #8b5cf6;
+  --signal-ink: #b9a3fb;
+  --signal-foreground: #ffffff;
+  --ice: #38bdf8;
+  --primary: #7c3aed;
+  --primary-foreground: #ffffff;
+  --destructive: #fb7185;
+
+  --verified: #34d399;
+  --contradicted: #fb7185;
+  --unverifiable: #fbbf24;
+  --studying: #38bdf8;
+
+  --brand-a: #e2e8f0;
+  --brand-b: #8b5cf6;
+  --brand-c: #38bdf8;
+  --glow: rgb(139 92 246 / 30%);
+
+  --shadow-color: 222 47% 3%;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    text-rendering: optimizeLegibility;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+  /* Martian Mono runs condensed for data; labels opt into the extended width. */
+  code,
+  kbd,
+  pre,
+  samp,
+  .font-mono {
+    font-stretch: 87.5%;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  ::selection {
+    background: color-mix(in oklch, var(--signal) 40%, transparent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Extended monospace label above headings and data (the "AI ASSEMBLY LINE" voice). */
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-stretch: 112.5%;
+    font-size: 0.625rem;
+    line-height: 1rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
+
+  /* Display type: Sora, geometric and tight. */
+  .display {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.06;
+  }
+
+  /* Brand wordmark: geometric caps with high tracking. */
+  .wordmark {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  /* Tagline voice from the kit: geometric caps, very wide tracking ("AI ASSEMBLY LINE"). */
+  .tagline {
+    font-family: var(--font-display);
+    font-weight: 500;
+    letter-spacing: 0.34em;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  /* Premium metallic gradient for display accents (large text only). */
+  .metallic {
+    background-image: linear-gradient(100deg, var(--brand-a) 0%, var(--brand-b) 55%, var(--brand-c) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* The precision matrix: a fine node grid with violet and ice ambient light. */
+  .matrix {
+    background-image:
+      radial-gradient(circle, var(--hairline) 1px, transparent 1.4px),
+      radial-gradient(60% 55% at 92% 0%, color-mix(in oklch, var(--signal) 14%, transparent), transparent 70%),
+      radial-gradient(55% 45% at 0% 100%, color-mix(in oklch, var(--ice) 11%, transparent), transparent 70%);
+    background-size:
+      18px 18px,
+      100% 100%,
+      100% 100%;
+    background-position: -1px -1px;
+  }
+
+  .surface {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    box-shadow:
+      inset 0 1px 0 0 var(--highlight),
+      0 1px 0 0 hsl(var(--shadow-color) / 0.04),
+      0 10px 30px -14px hsl(var(--shadow-color) / 0.35);
+  }
+
+  /* Thin metallic edge for hero surfaces and the brand icon. */
+  .edge-metallic {
+    border: 1px solid transparent;
+    background:
+      linear-gradient(var(--card), var(--card)) padding-box,
+      linear-gradient(135deg, var(--brand-a), var(--brand-b) 50%, var(--brand-c)) border-box;
+  }
+
+  .glow {
+    box-shadow:
+      0 0 0 1px color-mix(in oklch, var(--signal) 35%, transparent),
+      0 8px 28px -6px var(--glow);
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Tint helpers for semantic colours: text in the colour on a 12–16% wash of it. */
+  .tint-verified {
+    color: var(--verified);
+    background: color-mix(in oklch, var(--verified) 12%, transparent);
+  }
+  .tint-contradicted {
+    color: var(--contradicted);
+    background: color-mix(in oklch, var(--contradicted) 12%, transparent);
+  }
+  .tint-unverifiable {
+    color: var(--unverifiable);
+    background: color-mix(in oklch, var(--unverifiable) 14%, transparent);
+  }
+  .tint-studying {
+    color: var(--studying);
+    background: color-mix(in oklch, var(--studying) 12%, transparent);
+  }
+  .tint-signal {
+    color: var(--signal-ink);
+    background: color-mix(in oklch, var(--signal) 16%, transparent);
+  }
+  .tint-muted {
+    color: var(--muted-foreground);
+    background: var(--muted);
+  }
+}
+
+@keyframes signal-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in oklch, currentColor 55%, transparent);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 7px color-mix(in oklch, currentColor 0%, transparent);
+  }
+}
+
+@keyframes scan {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes node-glow {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

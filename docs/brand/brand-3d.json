@@ -1,0 +1,106 @@
+{
+  "brand": {
+    "name": "Agent Factory",
+    "tagline": "AI Assembly Line",
+    "theme": "The Precision Matrix (3D Option 01)",
+    "aesthetic": "High-End Cinematic 3D, Cyber-Industrial, Luminescent"
+  },
+  "asset_identity": {
+    "file_specifications": {
+      "format_compatibility": [".fbx", ".obj", ".blend", ".usd", ".gltf"],
+      "mesh_type": "High-density polygonal with subdivision surfacing",
+      "mesh_density": "84,320 Polys / Triangulated, optimizing for close-up edge render",
+      "dimensions": {
+        "x_axis_width": "330mm",
+        "y_axis_height": "250mm",
+        "z_axis_depth": {
+          "base_plates": "7.5mm",
+          "neural_elements_protrusion": "10.0mm"
+        }
+      }
+    },
+    "geometry_structure": {
+      "main_monogram_AF": {
+        "3d_mesh": "Dual interwoven 'A' and 'F' linear profiles, chamfered edge sweep, 0.5mm edge fillets",
+        "extrusion_behavior": "Layered extrusion with variable depths to create optical parallax",
+        "cognitive_profile_integration": "Merging seamlessly into an organic neural pattern with digital mesh wiring on the right side"
+      },
+      "wordmark_text": {
+        "extrusion_depth": "4.5mm",
+        "bevel": "45-degree micro-bevel (0.25mm width) to maximize specular highlight glints",
+        "typography": "AGENT FACTORY (3D Dimensional Extrusion), AI ASSEMBLY LINE (Recessed / Flat Extrusion)"
+      }
+    }
+  },
+  "material_studies": {
+    "platinum_embossing": {
+      "layer": "Outer framing & main lettering",
+      "shader_type": "PBR Metallic Roughness",
+      "properties": {
+        "base_color_hex": "#E2E8F0",
+        "metallic": 1.0,
+        "roughness": 0.18,
+        "anisotropy": 0.4,
+        "normal_map": "Subtle brushed/machined grain (high-frequency)"
+      }
+    },
+    "fiber_optic_piping": {
+      "layer": "Conforming internal matrix cables",
+      "shader_type": "Translucent Glass / Emissive Hybrid",
+      "properties": {
+        "base_color_hex": "#E2E8F0",
+        "roughness": 0.05,
+        "transmission": 0.95,
+        "ior_refraction": 1.52,
+        "internal_glow": "Multi-colored fiber signals"
+      }
+    },
+    "anodized_base": {
+      "layer": "Sub-structural backplates and deep frame shadow zones",
+      "shader_type": "PBR Metallic Roughness",
+      "properties": {
+        "base_color_hex": "#1E293B",
+        "metallic": 0.9,
+        "roughness": 0.45,
+        "anisotropy": 0.1
+      }
+    },
+    "emissive_nodes": {
+      "layer": "Cybernetic circuit nodes & signal endpoints",
+      "shader_type": "Unlit / Additive Emissive Glow",
+      "properties": {
+        "primary_color_glow_hex": "#8B5CF6",
+        "secondary_color_glow_hex": "#38BDF8",
+        "intensity_nits": 450,
+        "bloom_radius": "Dynamic (camera view-dependent)",
+        "frequency": "Pulsing/Intermittent, simulating automated digital data assembly"
+      }
+    }
+  },
+  "environmental_rendering_viewport": {
+    "lighting": {
+      "ambient": "Deep slate fill, volumetric shadows",
+      "point_lights": [
+        {
+          "color_hex": "#8B5CF6",
+          "intensity_lumens": 120,
+          "placement": "Bottom-left structural undersides"
+        },
+        {
+          "color_hex": "#38BDF8",
+          "intensity_lumens": 150,
+          "placement": "Top-right facial/cognitive profile integration"
+        }
+      ],
+      "key_light": {
+        "color_hex": "#FFFFFF",
+        "intensity_lumens": 250,
+        "type": "Directional / Overhead-Left (metallic highlights)"
+      }
+    },
+    "shading_modes": {
+      "normal": "Full cinematic render with bloom, occlusion, and subsurface scattering",
+      "wireframe": "Isometric mesh visualization (for debugging scale & vertex topology)"
+    }
+  }
+}

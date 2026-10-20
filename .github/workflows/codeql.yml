@@ -1,0 +1,41 @@
+name: CodeQL
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 6 * * 1"
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [python, javascript-typescript, actions]
+    steps:
+      - uses: actions/checkout@v4
+      # CodeQL fails on a language with no source files; skip until that code lands.
+      - id: has_code
+        run: |
+          case "${{ matrix.language }}" in
+            python) pattern='*.py' ;;
+            javascript-typescript) pattern='*.ts' ;;
+            actions) pattern='*.yml' ;;
+          esac
+          if git ls-files "$pattern" "**/$pattern" | grep -q .; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.has_code.outputs.present == 'true'
+        uses: github/codeql-action/init@v3
+        with:
+          languages: ${{ matrix.language }}
+      - if: steps.has_code.outputs.present == 'true'
+        uses: github/codeql-action/analyze@v3

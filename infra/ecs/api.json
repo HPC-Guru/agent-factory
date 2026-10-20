@@ -1,0 +1,64 @@
+{
+  "family": "agent-factory-api",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "512",
+  "memory": "1024",
+  "runtimePlatform": { "cpuArchitecture": "X86_64", "operatingSystemFamily": "LINUX" },
+  "executionRoleArn": "${EXECUTION_ROLE_ARN}",
+  "taskRoleArn": "${TASK_ROLE_ARN}",
+  "containerDefinitions": [
+    {
+      "name": "api",
+      "image": "${BACKEND_IMAGE}",
+      "essential": true,
+      "command": ["api"],
+      "portMappings": [{ "name": "api", "containerPort": 8000, "protocol": "tcp", "appProtocol": "http" }],
+      "environment": [
+        { "name": "APP_ENV", "value": "aws" },
+        { "name": "LOG_LEVEL", "value": "INFO" },
+        { "name": "PUBLIC_BASE_URL", "value": "${PUBLIC_BASE_URL}" },
+        { "name": "TELEGRAM_WEBHOOK_URL", "value": "${PUBLIC_BASE_URL}/telegram/webhook" },
+        { "name": "LLM_PROVIDER", "value": "${LLM_PROVIDER}" },
+        { "name": "OPENAI_COMPAT_BASE_URL", "value": "${OPENAI_COMPAT_BASE_URL}" },
+        { "name": "RESEARCH_MODEL", "value": "${RESEARCH_MODEL}" },
+        { "name": "VERIFIER_MODEL", "value": "${VERIFIER_MODEL}" },
+        { "name": "EMBEDDING_PROVIDER", "value": "${EMBEDDING_PROVIDER}" },
+        { "name": "SEARCH_PROVIDER", "value": "${SEARCH_PROVIDER}" },
+        { "name": "EXTRACT_PROVIDER", "value": "${EXTRACT_PROVIDER}" },
+        { "name": "OTEL_SERVICE_NAME", "value": "agent-factory-api" }
+      ],
+      "secrets": [
+        { "name": "DATABASE_URL", "valueFrom": "${INFRA_SECRET_ARN}:DATABASE_URL::" },
+        { "name": "REDIS_URL", "valueFrom": "${INFRA_SECRET_ARN}:REDIS_URL::" },
+        { "name": "SESSION_SECRET", "valueFrom": "${INFRA_SECRET_ARN}:SESSION_SECRET::" },
+        { "name": "DATA_ENCRYPTION_KEY", "valueFrom": "${INFRA_SECRET_ARN}:DATA_ENCRYPTION_KEY::" },
+        { "name": "TELEGRAM_BOT_TOKEN", "valueFrom": "${PROVIDER_SECRET_ARN}:TELEGRAM_BOT_TOKEN::" },
+        { "name": "TELEGRAM_WEBHOOK_SECRET", "valueFrom": "${INFRA_SECRET_ARN}:TELEGRAM_WEBHOOK_SECRET::" },
+        { "name": "ANTHROPIC_API_KEY", "valueFrom": "${PROVIDER_SECRET_ARN}:ANTHROPIC_API_KEY::" },
+        { "name": "OPENAI_COMPAT_API_KEY", "valueFrom": "${PROVIDER_SECRET_ARN}:OPENAI_COMPAT_API_KEY::" },
+        { "name": "VOYAGE_API_KEY", "valueFrom": "${PROVIDER_SECRET_ARN}:VOYAGE_API_KEY::" },
+        { "name": "TAVILY_API_KEY", "valueFrom": "${PROVIDER_SECRET_ARN}:TAVILY_API_KEY::" },
+        { "name": "FIRECRAWL_API_KEY", "valueFrom": "${PROVIDER_SECRET_ARN}:FIRECRAWL_API_KEY::" },
+        { "name": "LANGSMITH_API_KEY", "valueFrom": "${PROVIDER_SECRET_ARN}:LANGSMITH_API_KEY::" }
+      ],
+      "healthCheck": {
+        "command": ["CMD", "python", "-m", "agent_factory.healthcheck", "api"],
+        "interval": 15,
+        "timeout": 5,
+        "retries": 5,
+        "startPeriod": 90
+      },
+      "stopTimeout": 15,
+      "readonlyRootFilesystem": false,
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "${LOG_GROUP}",
+          "awslogs-region": "${AWS_REGION}",
+          "awslogs-stream-prefix": "api"
+        }
+      }
+    }
+  ]
+}

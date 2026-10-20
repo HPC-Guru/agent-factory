@@ -1,0 +1,8 @@
+.next
+node_modules
+src/lib/api/schema.d.ts
+openapi.json
+test-results
+playwright-report
+src/components/ui
+e2e/.auth

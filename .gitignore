@@ -1,0 +1,51 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+coverage/
+playwright-report/
+test-results/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+
+# Exports and local data
+exports/
+*.zip
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+
+# Generated reports
+backend/eval-report.json
+
+# Brand extraction previews
+docs/brand/_preview-*.png
+
+# Test login state (session cookies) and build caches
+frontend/e2e/.auth/
+*.tsbuildinfo

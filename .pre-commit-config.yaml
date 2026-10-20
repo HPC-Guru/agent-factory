@@ -1,0 +1,56 @@
+# Install once per clone: pre-commit install (scripts/bootstrap.sh does this).
+# Pins move forward with `pre-commit autoupdate`; Dependabot proposes updates monthly.
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-yaml
+        args: [--allow-multiple-documents]
+      - id: check-json
+        exclude: ^(\.devcontainer/|frontend/tsconfig\.json)
+      - id: end-of-file-fixer
+        exclude: ^frontend/(openapi\.json|src/lib/api/schema\.d\.ts)$
+      - id: trailing-whitespace
+      - id: check-added-large-files
+        args: [--maxkb=1024]
+      - id: detect-private-key
+      - id: check-merge-conflict
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.1
+    hooks:
+      - id: ruff
+        args: [--fix]
+        files: ^backend/
+      - id: ruff-format
+        files: ^backend/
+
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+
+  - repo: https://github.com/shellcheck-py/shellcheck-py
+    rev: v0.11.0.1
+    hooks:
+      - id: shellcheck
+
+  - repo: https://github.com/antonbabenko/pre-commit-terraform
+    rev: v1.109.2
+    hooks:
+      - id: terraform_fmt
+
+  - repo: local
+    hooks:
+      - id: prettier
+        name: prettier (frontend)
+        entry: npm --prefix frontend exec -- prettier --check --ignore-unknown
+        language: system
+        files: ^frontend/
+        pass_filenames: true
+      - id: openapi-contract
+        name: openapi.json matches the backend
+        entry: bash -c 'cd backend && uv run agent-factory openapi -o /tmp/af-openapi.json && diff -q ../frontend/openapi.json /tmp/af-openapi.json'
+        language: system
+        files: ^backend/src/agent_factory/api/
+        pass_filenames: false

@@ -1,0 +1,148 @@
+# Agent Factory — local / Codespaces stack
+#
+# Profiles:
+#   (none)  postgres + redis                       always started
+#   local   ollama + searxng                       free, self-hosted LLM and search
+#   app     api + worker + web                     enabled once M2 / M6 create their Dockerfiles
+#
+# Usage:
+#   docker compose --profile local up -d                 # infra only (works today)
+#   docker compose --profile local --profile app up -d   # full stack (after M2 / M6)
+#
+# All host ports bind to 127.0.0.1 so nothing is exposed beyond this machine.
+# Pin image tags in .env (POSTGRES_IMAGE, REDIS_IMAGE, OLLAMA_IMAGE, SEARXNG_IMAGE) before production testing.
+
+name: agent-factory
+
+x-app-env: &app-env
+  APP_ENV: ${APP_ENV:-}
+  DATABASE_URL: postgresql://${POSTGRES_USER:-agentfactory}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-agentfactory}
+  REDIS_URL: redis://redis:6379/0
+  OLLAMA_BASE_URL: http://ollama:11434
+  SEARXNG_URL: http://searxng:8080
+
+services:
+  postgres:
+    image: ${POSTGRES_IMAGE:-pgvector/pgvector:pg16}
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-agentfactory}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-agentfactory}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  redis:
+    image: ${REDIS_IMAGE:-redis:7-alpine}
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  ollama:
+    profiles: ["local"]
+    image: ${OLLAMA_IMAGE:-ollama/ollama:latest}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:11434:11434"
+    volumes:
+      - ollama-models:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    # GPU hosts: uncomment to pass NVIDIA GPUs through (requires nvidia-container-toolkit).
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: all
+    #           capabilities: [gpu]
+
+  searxng:
+    profiles: ["local"]
+    image: ${SEARXNG_IMAGE:-searxng/searxng:latest}
+    restart: unless-stopped
+    environment:
+      # Maps to server.secret_key (documented SearXNG environment variable).
+      SEARXNG_SECRET: ${SEARXNG_SECRET:?set SEARXNG_SECRET in .env (openssl rand -hex 32)}
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./infra/searxng/settings.yml:/etc/searxng/settings.yml:ro
+
+  # One backend image, two roles. The API applies migrations on start, so the worker waits for it.
+  api:
+    profiles: ["app"]
+    image: agent-factory-backend:${IMAGE_TAG:-dev}
+    build:
+      context: ./backend
+      target: runtime
+    restart: unless-stopped
+    command: ["api"]
+    env_file: .env
+    environment:
+      <<: *app-env
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:3000}
+    ports:
+      - "127.0.0.1:8000:8000"
+    stop_grace_period: 15s
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  worker:
+    profiles: ["app"]
+    image: agent-factory-backend:${IMAGE_TAG:-dev}
+    restart: unless-stopped
+    command: ["worker"]
+    env_file: .env
+    environment: *app-env
+    stop_grace_period: 30s
+    healthcheck:
+      test: ["CMD", "python", "-m", "agent_factory.healthcheck", "worker"]
+      interval: 15s
+      timeout: 5s
+      start_period: 30s
+      retries: 5
+    depends_on:
+      api:
+        condition: service_healthy
+
+  web:
+    profiles: ["app"]
+    image: agent-factory-web:${IMAGE_TAG:-dev}
+    build:
+      context: ./frontend
+      target: runtime
+    restart: unless-stopped
+    environment:
+      API_INTERNAL_URL: http://api:8000
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  postgres-data:
+  redis-data:
+  ollama-models:

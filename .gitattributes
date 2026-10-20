@@ -1,0 +1,5 @@
+# Keep LF everywhere: shell scripts and Dockerfiles must not get CRLF on Windows checkouts.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary

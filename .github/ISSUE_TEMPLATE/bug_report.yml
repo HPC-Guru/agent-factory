@@ -1,0 +1,36 @@
+name: Bug report
+description: Something in Agent Factory is broken
+labels: [bug]
+body:
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Environment
+      options: [local, codespaces, aws]
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [Factory / research, Runtime / verification, Telegram, Web console, API, Infrastructure / CI]
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: Include the run_id / agent_id from the logs if you have one.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs
+      render: text

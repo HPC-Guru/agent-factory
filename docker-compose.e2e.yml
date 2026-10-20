@@ -1,0 +1,49 @@
+# End-to-end test overlay: replaces the network edges (LLM, embeddings, search, the web) with the
+# deterministic service in backend/tests/e2e_providers.py. Everything else runs as in production.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.e2e.yml --profile app up -d --build
+#   (cd frontend && npm run test:e2e)
+
+services:
+  e2e-providers:
+    image: agent-factory-backend:${IMAGE_TAG:-dev}
+    entrypoint: ["python", "-m", "uvicorn", "tests.e2e_providers:app", "--host", "0.0.0.0", "--port", "9000"]
+    command: []
+    working_dir: /app
+    environment:
+      PYTHONPATH: /app
+      E2E_PROVIDERS_URL: http://e2e-providers:9000
+    volumes:
+      - ./backend/tests:/app/tests:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9000/healthz', timeout=3)"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+
+  api:
+    environment: &e2e-env
+      OLLAMA_BASE_URL: http://e2e-providers:9000
+      SEARXNG_URL: http://e2e-providers:9000
+      LLM_PROVIDER: ollama
+      EMBEDDING_PROVIDER: ollama
+      SEARCH_PROVIDER: searxng
+      EXTRACT_PROVIDER: builtin
+      ENABLE_YOUTUBE_TRANSCRIPTS: "false"
+      RESEARCH_ALLOW_PRIVATE_HOSTS: "true"
+      RESEARCH_DOMAIN_RATE_PER_MINUTE: "600"
+      # Pin settings a hosted-model .env may lower (free-tier rate limits, smaller research).
+      PROVIDER_RATE_PER_MINUTE: "600"
+      RESEARCH_MAX_DOMAINS: "6"
+      RESEARCH_RESULTS_PER_QUERY: "3"
+      RESEARCH_MAX_COVERAGE_LOOPS: "3"
+      RESEARCH_QUERIES_PER_DOMAIN: "2"
+      VERIFY_MAX_REVISE_LOOPS: "2"
+      VERIFY_MAX_CLAIMS: "8"
+      TELEGRAM_BOT_TOKEN: ""
+    depends_on:
+      e2e-providers:
+        condition: service_healthy
+
+  worker:
+    environment: *e2e-env

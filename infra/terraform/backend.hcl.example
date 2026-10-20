@@ -1,0 +1,7 @@
+# Remote state for `terraform init -backend-config=backend.hcl`. Create the bucket first
+# (versioning + encryption on); use_lockfile gives native S3 state locking.
+bucket       = "your-org-terraform-state"
+key          = "agent-factory/production.tfstate"
+region       = "us-east-1"
+encrypt      = true
+use_lockfile = true

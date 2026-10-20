@@ -1,0 +1,30 @@
+# SearXNG configuration for Agent Factory (internal research backend).
+#
+# Starts from SearXNG's defaults and changes only what the Factory needs:
+#   - JSON output enabled. Stock SearXNG allows HTML only and answers format=json with 403.
+#   - Limiter off: the instance is bound to 127.0.0.1 / the compose network and serves one client.
+#   - Google engine removed: it rate-limits and CAPTCHAs scrapers quickly.
+#   - server.secret_key is supplied at runtime by the SEARXNG_SECRET environment variable.
+#
+# Verify after `docker compose --profile local up -d`:
+#   curl -s 'http://127.0.0.1:8080/search?q=test&format=json' | head -c 300
+# Engine health: http://127.0.0.1:8080/stats
+
+use_default_settings:
+  engines:
+    remove:
+      - google
+
+general:
+  instance_name: "Agent Factory Research"
+
+server:
+  limiter: false
+  image_proxy: false
+  public_instance: false
+
+search:
+  safe_search: 1
+  formats:
+    - html
+    - json
