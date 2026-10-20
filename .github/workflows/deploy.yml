@@ -28,7 +28,7 @@ jobs:
     outputs:
       ready: ${{ steps.check.outputs.ready }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - id: check
         env:
           CLUSTER: ${{ vars.ECS_CLUSTER }}
@@ -65,11 +65,11 @@ jobs:
       SEARCH_PROVIDER: ${{ vars.SEARCH_PROVIDER }}
       EXTRACT_PROVIDER: ${{ vars.EXTRACT_PROVIDER }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ env.SHA }}
 
-      - uses: aws-actions/configure-aws-credentials@v4
+      - uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
           aws-region: ${{ vars.AWS_REGION }}

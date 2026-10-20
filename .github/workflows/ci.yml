@@ -21,7 +21,7 @@ jobs:
       frontend: ${{ steps.check.outputs.frontend }}
       infra: ${{ steps.check.outputs.infra }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - id: check
         run: |
           [[ -f backend/pyproject.toml ]] && echo "backend=true" >> "$GITHUB_OUTPUT" || echo "backend=false" >> "$GITHUB_OUTPUT"
@@ -31,7 +31,7 @@ jobs:
   repo-hygiene:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Validate compose files
         run: |
           cp .env.example .env
@@ -71,8 +71,8 @@ jobs:
       REDIS_URL: redis://localhost:6379/0
       PYTHONUTF8: "1"
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
       - run: uv python install 3.12
       - run: uv sync --frozen
       - name: Lint
@@ -100,7 +100,7 @@ jobs:
           OPENAI_COMPAT_API_KEY: ${{ secrets.EVAL_OPENAI_COMPAT_API_KEY }}
           EVAL_REQUIRE_PROVIDER: ${{ vars.EVAL_REQUIRE_PROVIDER || 'false' }}
         run: uv run python -m evals.run --ci --json eval-report.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: verifier-eval
@@ -115,8 +115,8 @@ jobs:
       run:
         working-directory: frontend
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: "24"
           cache: npm
@@ -140,8 +140,8 @@ jobs:
       run:
         working-directory: infra/terraform
     steps:
-      - uses: actions/checkout@v4
-      - uses: hashicorp/setup-terraform@v3
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
         with:
           terraform_version: 1.16.6
       - run: terraform fmt -check -recursive
@@ -156,7 +156,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Configure environment
         run: |
           cp .env.example .env
@@ -165,7 +165,7 @@ jobs:
           done
       - name: Build and start the stack (deterministic provider doubles)
         run: docker compose -f docker-compose.yml -f docker-compose.e2e.yml --profile app up -d --build --wait --wait-timeout 300
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "24"
           cache: npm
@@ -184,7 +184,7 @@ jobs:
       - name: Service logs
         if: failure()
         run: docker compose -f docker-compose.yml -f docker-compose.e2e.yml --profile app logs --no-color --tail 300
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: playwright-report
