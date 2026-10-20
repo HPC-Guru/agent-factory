@@ -103,11 +103,12 @@ async def search(q: str = "", categories: str = "general") -> JSONResponse:
 
 @app.get("/pages/{slug}/{index}", response_class=HTMLResponse)
 async def page(slug: str, index: int) -> HTMLResponse:
-    topic = html.escape(slug.replace("-", " "))
+    words = slug.replace("-", " ")
+    topic, heading = html.escape(words), html.escape(words.title())  # escape last
     body = (
         f"<!doctype html><html lang='en'><head><meta charset='utf-8'>"
-        f"<title>{topic.title()} guide {index}</title></head><body><main><article>"
-        f"<h1>{topic.title()}: guide {index}</h1>"
+        f"<title>{heading} guide {index}</title></head><body><main><article>"
+        f"<h1>{heading}: guide {index}</h1>"
         f"<p>This guide covers {topic} for practitioners. {_PAGE_TEXT}</p>"
         f"<p>Section {index}: {_PAGE_TEXT}</p>"
         "</article></main></body></html>"
