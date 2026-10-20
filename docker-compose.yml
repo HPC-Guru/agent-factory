@@ -40,7 +40,7 @@ services:
       retries: 12
 
   redis:
-    image: ${REDIS_IMAGE:-redis:7-alpine}
+    image: ${REDIS_IMAGE:-redis:8-alpine}
     restart: unless-stopped
     command: ["redis-server", "--appendonly", "yes"]
     ports:
