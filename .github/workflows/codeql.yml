@@ -7,8 +7,12 @@ on:
   schedule:
     - cron: "17 6 * * 1"
 
+# Private repositories need `actions: read`. Publishing to GitHub's code-scanning dashboard needs
+# GitHub Code Security on private repos, so results are kept as a SARIF artifact and summarised
+# instead. With Code Security enabled, set `upload: always` below to use the dashboard.
 permissions:
   contents: read
+  actions: read
   security-events: write
 
 jobs:
@@ -39,3 +43,18 @@ jobs:
           languages: ${{ matrix.language }}
       - if: steps.has_code.outputs.present == 'true'
         uses: github/codeql-action/analyze@v3
+        with:
+          upload: never
+          output: sarif-results
+      - if: steps.has_code.outputs.present == 'true'
+        name: Summarise findings
+        run: |
+          count=$(jq '[.runs[].results[]] | length' sarif-results/*.sarif)
+          echo "### CodeQL (${{ matrix.language }}): $count finding(s)" >> "$GITHUB_STEP_SUMMARY"
+          jq -r '.runs[].results[] | "- \(.ruleId): \(.locations[0].physicalLocation.artifactLocation.uri):\(.locations[0].physicalLocation.region.startLine)"' \
+            sarif-results/*.sarif >> "$GITHUB_STEP_SUMMARY"
+      - if: steps.has_code.outputs.present == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: codeql-${{ matrix.language }}
+          path: sarif-results
