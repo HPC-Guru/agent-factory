@@ -27,17 +27,29 @@ updates:
     directory: /backend
     schedule:
       interval: weekly
+    # Minor/patch updates arrive together and are safe to merge routinely; major upgrades get
+    # their own PR so one breaking change never blocks the safe ones.
     groups:
       python:
         patterns: ["*"]
+        update-types: ["minor", "patch"]
+      python-major:
+        patterns: ["*"]
+        update-types: ["major"]
 
   - package-ecosystem: npm
     directory: /frontend
     schedule:
       interval: weekly
+    # Minor/patch updates arrive together and are safe to merge routinely; major upgrades get
+    # their own PR so one breaking change never blocks the safe ones.
     groups:
       javascript:
         patterns: ["*"]
+        update-types: ["minor", "patch"]
+      javascript-major:
+        patterns: ["*"]
+        update-types: ["major"]
 
   - package-ecosystem: docker
     directories: ["/backend", "/frontend"]
