@@ -120,4 +120,10 @@ screen in both themes, plus `terraform validate` and an offline `terraform test`
 
 ## License
 
-Not yet chosen. Add a `LICENSE` file before making the repository public.
+Licensed under the [Apache License 2.0](LICENSE) — Copyright 2026 McCombs Enterprise LLC.
+
+The license covers this source code. Skills and personas that your agents generate are *your*
+output, not covered by this license; they are stamped with whatever you set in `SKILLS_LICENSE`
+(default `Proprietary`).
+
+Security issues: see [SECURITY.md](SECURITY.md) — please report privately, not in a public issue.
