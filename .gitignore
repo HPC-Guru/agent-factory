@@ -49,3 +49,9 @@ docs/brand/_preview-*.png
 # Test login state (session cookies) and build caches
 frontend/e2e/.auth/
 *.tsbuildinfo
+
+# Keys and certificates
+*.pem
+*.key
+*.p12
+*.pfx
